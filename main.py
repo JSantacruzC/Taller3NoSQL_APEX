@@ -19,16 +19,11 @@ app.add_middleware(
 # Configuración de Base de Datos
 # ==========================================
 
-# NOTA: Para despliegue, utilice la variable de entorno MONGO_URI:
-# client = MongoClient(os.environ["MONGO_URI"])
+MONGO_URI = os.environ.get("MONGO_URI", "mongodb://ISIS2304J09202610:UMVgEG8MHhLc@157.253.236.88:8087")
+DB_NAME = os.environ.get("DB_NAME", "ISIS2304J09202610")
 
-# TODO: Conectarse al cluster Admonsis para desarrollo local
-# client = MongoClient("mongodb://<usuario>:<contraseña>@157.253.236.88:8087")
-client = MongoClient("")
-
-# TODO: Especificar el nombre de la base de datos asignada
-# db = client["ISIS*******"]
-db = client[""]
+client = MongoClient(MONGO_URI)
+db = client[DB_NAME]
 
 # ==========================================
 # Endpoints
@@ -42,7 +37,9 @@ def inicio():
 @app.get('/bares/{bar_id}/comentarios')
 def get_comentarios(bar_id: int):
     """Retorna la lista de comentarios asociados a un bar."""
-    comentarios = None  # TODO: Completar la consulta
+    comentarios = list(db["comentarios_bares"].find(
+    {"bar_id": bar_id},
+    {"_id": 0}))
     return comentarios
 
 @app.post('/bares/{bar_id}/comentarios')
@@ -50,12 +47,27 @@ def post_comentario(bar_id: int, datos: dict):
     """Crea un nuevo comentario para un bar específico."""
     datos['bar_id'] = bar_id
     datos['fecha'] = datetime.now().isoformat()
-    # TODO: Insertar el comentario en la base de datos
+    db["comentarios_bares"].insert_one(datos)
+    datos.pop("_id", None)
     return {'mensaje': 'Comentario guardado'}
 
-# TODO: Implementar GET /bares/{bar_id}/eventos
 # Retornar todos los eventos de un bar desde la colección 'eventos'
-
-# TODO: Implementar POST /bares/{bar_id}/eventos  
+@app.get('/bares/{bar_id}/eventos')
+def get_eventos(bar_id: int):
+    """Retorna todos los eventos de un bar desde la colección 'eventos'."""
+    eventos = list(db["eventos"].find(
+        {"bar_id": bar_id},
+        {"_id": 0}
+    ))
+    return eventos
+ 
 # Insertar un evento en la colección 'eventos'
 # Nota: Agregar 'bar_id' y 'fecha_creacion' al documento antes de guardarlo
+@app.post('/bares/{bar_id}/eventos')
+def post_evento(bar_id: int, datos: dict):
+    """Inserta un evento en la colección 'eventos'."""
+    datos['bar_id'] = bar_id
+    datos['fecha_creacion'] = datetime.now().isoformat()
+    db["eventos"].insert_one(datos)
+    datos.pop("_id", None)
+    return {'mensaje': 'Evento guardado'}
