@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone  
 import os
 
 from fastapi import FastAPI
@@ -64,9 +64,8 @@ def get_eventos(bar_id: int):
 # Nota: Agregar 'bar_id' y 'fecha_creacion' al documento antes de guardarlo
 @app.post('/bares/{bar_id}/eventos')
 def post_evento(bar_id: int, datos: dict):
-    """Inserta un evento en la colección 'eventos'."""
     datos['bar_id'] = bar_id
-    datos['fecha_creacion'] = datetime.now().isoformat()
+    datos['fecha_creacion'] = datetime.now(timezone.utc) 
     db["eventos"].insert_one(datos)
     datos.pop("_id", None)
     return {'mensaje': 'Evento guardado'}
