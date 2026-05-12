@@ -36,20 +36,19 @@ def inicio():
 
 @app.get('/bares/{bar_id}/comentarios')
 def get_comentarios(bar_id: int):
-    """Retorna la lista de comentarios asociados a un bar."""
     comentarios = list(db["comentarios_bares"].find(
-    {"bar_id": bar_id},
-    {"_id": 0}))
+        {"bar_id": bar_id},
+        {"_id": 0}
+    ))
     return comentarios
 
 @app.post('/bares/{bar_id}/comentarios')
 def post_comentario(bar_id: int, datos: dict):
-    """Crea un nuevo comentario para un bar específico."""
-    datos['bar_id'] = bar_id
-    datos['fecha'] = datetime.now().isoformat()
+    datos["bar_id"] = bar_id
+    datos["date"] = datetime.now(timezone.utc)  # solo en el POST
     db["comentarios_bares"].insert_one(datos)
     datos.pop("_id", None)
-    return {'mensaje': 'Comentario guardado'}
+    return datos
 
 # Retornar todos los eventos de un bar desde la colección 'eventos'
 @app.get('/bares/{bar_id}/eventos')
